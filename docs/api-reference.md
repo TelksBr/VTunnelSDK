@@ -382,12 +382,23 @@ console.log(snapshot?.vpn.appUidRxBytesThisSession);
 | :--- | :--- | :--- | :--- |
 | `cleanApp()` | `void` | `VtCleanApp.execute()` | Limpa caches e estados temporários do aplicativo. |
 | `goToVoiceInputSettings()` | `void` | `VtGoToVoiceInputSettings.execute()` | Abre as configurações de entrada de voz do sistema Android. |
-| `getAppConfig<T>(name: string)` | `VTunnelAppConfigValue<T> \| null` | `VtGetAppConfig.execute(name)` | Lê uma chave arbitrária do arquivo de configuração do aplicativo. |
+| `getAppConfig<T>(name: string)` | `VTunnelAppConfigValue<T> \| null` | `VtGetAppConfig.execute(name)` | Lê uma chave arbitrária do arquivo de configuração do aplicativo, como `APP_CONNECTION_LIMITER_DIALOG_ENABLED`. |
 | `ignoreBatteryOptimizations()` | `void` | `VtIgnoreBatteryOptimizations.execute()` | Abre a tela nativa para solicitar isenção de economia de bateria. |
 | `startApnActivity()` | `void` | `VtStartApnActivity.execute()` | Abre a tela nativa de configurações de APN do Android. |
 | `startNetworkActivity()` | `void` | `VtStartNetworkActivity.execute()` | Abre `android.settings.DATA_ROAMING_SETTINGS` (configuração de rede/roaming — igual DTunnel). |
 | `startWebViewActivity(url?: string)` | `void` | `VtStartWebViewActivity.execute(url)` | Abre uma nova tela nativa de WebView com a URL fornecida. |
 | `startRadioInfoActivity()` | `void` | `VtStartRadioInfoActivity.execute()` | Abre a tela de informações de rádio do Android (*#*#4636#*#*). |
+
+---
+
+Para consultar se o app exibirá o modal nativo ao exceder o limite de conexões:
+
+```ts
+const limiterDialogEnabled =
+  sdk.app.getAppConfig<boolean>('APP_CONNECTION_LIMITER_DIALOG_ENABLED')?.value ?? true;
+```
+
+Com a opção desligada, o app mantém o bloqueio/desconexão quando `APP_CONNECTION_LIMITER` estiver ativo e entrega o resultado do CheckUser (`checkUserResult`) e o sinal `limitExceeded` ao layout sem abrir o modal nativo.
 
 ---
 

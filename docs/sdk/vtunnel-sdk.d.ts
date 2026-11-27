@@ -7,6 +7,7 @@ export type VTunnelSemanticEventName =
   | 'checkUserStarted'
   | 'checkUserResult'
   | 'checkUserError'
+  | 'limitExceeded'
   | 'messageError'
   | 'showSuccessToast'
   | 'showErrorToast'
@@ -53,6 +54,7 @@ export type VTunnelCallbackName =
   | 'VtCheckUserStartedEvent'
   | 'VtCheckUserResultEvent'
   | 'VtCheckUserErrorEvent'
+  | 'VtLimitExceededEvent'
   | 'VtMessageErrorEvent'
   | 'VtSuccessToastEvent'
   | 'VtErrorToastEvent'
@@ -76,6 +78,7 @@ export type VTunnelCallbackName =
   | 'vtCheckUserStartedListener'
   | 'vtCheckUserModelListener'
   | 'vtCheckUserErrorListener'
+  | 'vtLimitExceededListener'
   | 'vtMessageErrorListener'
   | 'vtShowSuccessToastListener'
   | 'vtShowErrorToastListener'
@@ -98,6 +101,7 @@ export type VTunnelCallbackName =
   | 'DtCheckUserStartedEvent'
   | 'DtCheckUserResultEvent'
   | 'DtCheckUserErrorEvent'
+  | 'DtLimitExceededEvent'
   | 'DtMessageErrorEvent'
   | 'DtSuccessToastEvent'
   | 'DtErrorToastEvent'
@@ -121,6 +125,7 @@ export type VTunnelCallbackName =
   | 'dtCheckUserStartedListener'
   | 'dtCheckUserModelListener'
   | 'dtCheckUserErrorListener'
+  | 'dtLimitExceededListener'
   | 'dtMessageErrorListener'
   | 'dtShowSuccessToastListener'
   | 'dtShowErrorToastListener'
@@ -551,6 +556,7 @@ export interface VTunnelEventPayloadMap {
   checkUserStarted: undefined;
   checkUserResult: VTunnelParsedJson<VTunnelCheckUserResult>;
   checkUserError: string | null;
+  limitExceeded: undefined;
   messageError: VTunnelParsedJson<VTunnelMessage>;
   showSuccessToast: string | null;
   showErrorToast: string | null;
@@ -582,6 +588,7 @@ export interface VTunnelEventRawPayloadMap {
   checkUserStarted: undefined;
   checkUserResult: string | null;
   checkUserError: string | null;
+  limitExceeded: undefined;
   messageError: string | null;
   showSuccessToast: string | null;
   showErrorToast: string | null;
@@ -613,6 +620,7 @@ export interface VTunnelEventCallbackMap {
   checkUserStarted: 'VtCheckUserStartedEvent';
   checkUserResult: 'VtCheckUserResultEvent';
   checkUserError: 'VtCheckUserErrorEvent';
+  limitExceeded: 'VtLimitExceededEvent';
   messageError: 'VtMessageErrorEvent';
   showSuccessToast: 'VtSuccessToastEvent';
   showErrorToast: 'VtErrorToastEvent';
@@ -644,6 +652,7 @@ export interface DTunnelEventCallbackMap {
   checkUserStarted: 'DtCheckUserStartedEvent';
   checkUserResult: 'DtCheckUserResultEvent';
   checkUserError: 'DtCheckUserErrorEvent';
+  limitExceeded: 'DtLimitExceededEvent';
   messageError: 'DtMessageErrorEvent';
   showSuccessToast: 'DtSuccessToastEvent';
   showErrorToast: 'DtErrorToastEvent';
@@ -703,6 +712,10 @@ export interface VTunnelCallbackToEventMap {
   vtCheckUserStartedListener: 'checkUserStarted';
   DtCheckUserStartedEvent: 'checkUserStarted';
   dtCheckUserStartedListener: 'checkUserStarted';
+  VtLimitExceededEvent: 'limitExceeded';
+  vtLimitExceededListener: 'limitExceeded';
+  DtLimitExceededEvent: 'limitExceeded';
+  dtLimitExceededListener: 'limitExceeded';
   VtCheckUserResultEvent: 'checkUserResult';
   vtCheckUserModelListener: 'checkUserResult';
   DtCheckUserResultEvent: 'checkUserResult';

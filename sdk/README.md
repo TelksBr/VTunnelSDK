@@ -77,10 +77,13 @@ Use `sdk.on('<evento>', handler)` com:
 - `checkUserStarted`
 - `checkUserResult`
 - `checkUserError`
+- `limitExceeded`
 - `messageError`
 - `showSuccessToast`
 - `showErrorToast`
 - `notification`
+
+Para consultar a configuração do modal de limite no layout, use `sdk.app.getAppConfig<boolean>('APP_CONNECTION_LIMITER_DIALOG_ENABLED')?.value`. Desligar essa opção oculta o modal nativo sem desativar o limiter; o evento `limitExceeded` continua disponível.
 
 `sdk.stats.getSnapshot()` retorna um snapshot local de bateria, CPU e sessão VPN. O uso de bateria em mAh é uma variação líquida do dispositivo; os bytes da sessão são contabilizados para o UID do VTunnel, sem somar o payload dos outros apps roteados pela VPN.
 

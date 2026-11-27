@@ -16,6 +16,7 @@ O VTunnel SDK unifica todos os disparos assíncronos do host Android em uma API 
 | `checkUserStarted` | `VtCheckUserStartedEvent()` / `vtCheckUserStartedListener()`<br>`DtCheckUserStartedEvent()` / `dtCheckUserStartedListener()` | `undefined` |
 | `checkUserResult` | `VtCheckUserResultEvent(json)` / `vtCheckUserModelListener(json)`<br>`DtCheckUserResultEvent(json)` / `dtCheckUserModelListener(json)` | `VTunnelCheckUserResult \| null` |
 | `checkUserError` | `VtCheckUserErrorEvent(msg)` / `vtCheckUserErrorListener(msg)`<br>`DtCheckUserErrorEvent(msg)` / `dtCheckUserErrorListener(msg)` | `string \| null` |
+| `limitExceeded` | `VtLimitExceededEvent()` / `vtLimitExceededListener()`<br>`DtLimitExceededEvent()` / `dtLimitExceededListener()` | `undefined` |
 | `messageError` | `VtMessageErrorEvent(json)` / `vtMessageErrorListener(json)`<br>`DtMessageErrorEvent(json)` / `dtMessageErrorListener(json)` | `VTunnelMessage \| null` |
 | `showSuccessToast` | `VtSuccessToastEvent(msg)` / `vtShowSuccessToastListener(msg)`<br>`DtSuccessToastEvent(msg)` / `dtShowSuccessToastListener(msg)` | `string \| null` |
 | `showErrorToast` | `VtErrorToastEvent(msg)` / `vtShowErrorToastListener(msg)`<br>`DtErrorToastEvent(msg)` / `dtShowErrorToastListener(msg)` | `string \| null` |

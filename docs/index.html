@@ -18,7 +18,7 @@
         <div class="brand-info">
           <div class="brand-text">
             VTunnel <span style="font-weight:400;color:var(--accent-cyan);margin-left:2px;">SDK</span>
-            <span class="brand-badge">v2.11.0</span>
+            <span class="brand-badge">v2.12.0</span>
           </div>
           <span class="brand-subtext">Developer Documentation</span>
         </div>
@@ -944,6 +944,11 @@ export interface DTunnelUserCredentials {
                   <td><code>checkUserError</code></td>
                   <td><code>DtCheckUserErrorEvent</code></td>
                   <td data-i18n="events.checkUserErrorDesc">Mensagem de erro na checagem de usuário.</td>
+                </tr>
+                <tr>
+                  <td><code>limitExceeded</code></td>
+                  <td><code>DtLimitExceededEvent</code></td>
+                  <td data-i18n="events.limitExceededDesc">Sinal sem payload emitido quando o limiter de conexões bloqueia a sessão.</td>
                 </tr>
                 <tr>
                   <td><code>messageError</code></td>

@@ -136,6 +136,10 @@
       callbacks: ['VtCheckUserErrorEvent', 'vtCheckUserErrorListener', 'DtCheckUserErrorEvent', 'dtCheckUserErrorListener'],
       parseAsJson: false,
     },
+    limitExceeded: {
+      callbacks: ['VtLimitExceededEvent', 'vtLimitExceededListener', 'DtLimitExceededEvent', 'dtLimitExceededListener'],
+      parseAsJson: false,
+    },
     messageError: {
       callbacks: ['VtMessageErrorEvent', 'vtMessageErrorListener', 'DtMessageErrorEvent', 'dtMessageErrorListener'],
       parseAsJson: true,
@@ -1041,7 +1045,7 @@
 
   const DTunnelSDK = VTunnelSDK;
 
-  VTunnelSDK.VERSION = '2.11.0';
+  VTunnelSDK.VERSION = '2.12.0';
   VTunnelSDK.BRIDGE_OBJECTS = BRIDGE_OBJECTS;
   VTunnelSDK.VT_BRIDGE_OBJECTS = VT_BRIDGE_OBJECTS;
   VTunnelSDK.DT_BRIDGE_OBJECTS = DT_BRIDGE_OBJECTS;

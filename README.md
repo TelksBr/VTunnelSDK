@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![NPM Version](https://img.shields.io/badge/version-2.11.0-blue.svg?style=for-the-badge)](https://github.com/TelksBr/VTunnelSDK)
+[![NPM Version](https://img.shields.io/badge/version-2.12.0-blue.svg?style=for-the-badge)](https://github.com/TelksBr/VTunnelSDK)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178c6.svg?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React Supported](https://img.shields.io/badge/React-18%2B-61dafb.svg?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
@@ -292,6 +292,7 @@ O SDK unifica os diversos callbacks nativos do Android em eventos limpos e tipad
 | `checkUserStarted` | `VtCheckUserStartedEvent` / `DtCheckUserStartedEvent` | `undefined` |
 | `checkUserResult` | `VtCheckUserResultEvent` / `DtCheckUserResultEvent` | `VTunnelCheckUserResult \| null` |
 | `checkUserError` | `VtCheckUserErrorEvent` / `DtCheckUserErrorEvent` | `string \| null` |
+| `limitExceeded` | `VtLimitExceededEvent` / `DtLimitExceededEvent` | `undefined` |
 | `notification` | `VtNotificationEvent` / `DtNotificationEvent` | `VTunnelNotification \| null` |
 | `localIp` | `VtLocalIpEvent` / `DtLocalIpEvent` | `string \| null` |
 | `networkName` | `VtNetworkNameEvent` / `DtNetworkNameEvent` | `string \| null` |
@@ -299,6 +300,10 @@ O SDK unifica os diversos callbacks nativos do Android em eventos limpos e tipad
 | `hotSpotState` | `VtHotSpotStateEvent` / `DtHotSpotStateEvent` | `VTunnelHotSpotStatus \| null` |
 | `airplaneState` | `VtAirplaneStateEvent` / `DtAirplaneStateEvent` (+ listeners) | `ACTIVE` \| `INACTIVE` \| `ACTIVATING` \| `DEACTIVATING` |
 | `error` | Disparado internamente pelo SDK em falhas de bridge | `VTunnelBridgeError` |
+
+---
+
+O layout pode ler `sdk.app.getAppConfig<boolean>('APP_CONNECTION_LIMITER_DIALOG_ENABLED')?.value` para saber se o app exibirá o modal nativo ao exceder o limite. Quando desligado, o limiter continua bloqueando a sessão; o SDK recebe `checkUserResult` e `limitExceeded` sem modal nativo.
 
 ---
 
