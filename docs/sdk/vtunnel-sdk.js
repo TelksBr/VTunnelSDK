@@ -76,6 +76,7 @@
     'VtAppVersion',
     'VtActionHandler',
     'VtCloseApp',
+    'VtMinimizeApp',
     'VtCopyToClipboard',
     'VtGetClipboardText',
     'VtShowToast',
@@ -200,6 +201,11 @@
       callbacks: ['VtConfigImportEvent', 'vtConfigImportListener', 'DtConfigImportEvent', 'dtConfigImportListener'],
       parseAsJson: true,
     },
+    backPressed: {
+      callbacks: ['VtBackPressedEvent', 'vtBackPressedListener', 'DtBackPressedEvent', 'dtBackPressedListener'],
+      parseAsJson: false,
+      cancelable: true,
+    },
   });
 
   const CALLBACK_TO_EVENT = Object.freeze(
@@ -213,6 +219,7 @@
       clone[eventName] = Object.freeze({
         callbacks: Object.freeze([...eventConfig.callbacks]),
         parseAsJson: Boolean(eventConfig.parseAsJson),
+        cancelable: Boolean(eventConfig.cancelable),
       });
     });
     return Object.freeze(clone);
@@ -303,6 +310,31 @@
           console.error('[VTunnelSDK] listener error:', eventName, error);
         }
       });
+    }
+
+    /**
+     * Dispatches a cancelable event in LIFO order (most recently registered handler first, e.g. topmost modal).
+     * Stops as soon as a listener returns `true` or invokes `payload.preventDefault()`.
+     */
+    emitCancelable(eventName, payload) {
+      const listeners = this.listenersByEvent.get(eventName);
+      if (!listeners || listeners.size === 0) return false;
+
+      const stack = Array.from(listeners).reverse();
+      for (let i = 0; i < stack.length; i += 1) {
+        try {
+          const res = stack[i](payload);
+          if (res === true || (payload && payload.defaultPrevented)) {
+            if (payload && typeof payload.preventDefault === 'function') {
+              payload.preventDefault();
+            }
+            return true;
+          }
+        } catch (error) {
+          console.error('[VTunnelSDK] listener error:', eventName, error);
+        }
+      }
+      return Boolean(payload && payload.defaultPrevented);
     }
 
     clear(eventName) {
@@ -427,7 +459,7 @@
         if (this.wrappersByCallback.has(callbackName)) return;
 
         const wrapper = (...args) => {
-          this.dispatch(callbackName, args);
+          return this.dispatch(callbackName, args);
         };
 
         this.windowRef[callbackName] = wrapper;
@@ -462,14 +494,17 @@
       const rawPayload = args.length <= 1 ? args[0] : args;
 
       let payload = rawPayload;
+      let cancelable = false;
       if (semanticName) {
         const definition = EVENT_DEFINITIONS[semanticName];
         payload =
           definition && definition.parseAsJson
             ? safeParseJson(rawPayload)
             : rawPayload;
+        cancelable = Boolean(definition && definition.cancelable);
       }
 
+      let defaultPrevented = false;
       const envelope = {
         name: semanticName,
         callbackName,
@@ -477,13 +512,33 @@
         rawPayload,
         args,
         timestamp: Date.now(),
+        preventDefault() {
+          defaultPrevented = true;
+        },
+        get defaultPrevented() {
+          return defaultPrevented;
+        },
       };
+
+      if (cancelable && semanticName) {
+        if (this.eventBus.emitCancelable(semanticName, envelope)) {
+          defaultPrevented = true;
+        }
+        if (!defaultPrevented && this.eventBus.emitCancelable(`native:${callbackName}`, envelope)) {
+          defaultPrevented = true;
+        }
+        if (!defaultPrevented && this.eventBus.emitCancelable('nativeEvent', envelope)) {
+          defaultPrevented = true;
+        }
+        return defaultPrevented;
+      }
 
       if (semanticName) {
         this.eventBus.emit(semanticName, envelope);
       }
       this.eventBus.emit(`native:${callbackName}`, envelope);
       this.eventBus.emit('nativeEvent', envelope);
+      return undefined;
     }
   }
 
@@ -788,6 +843,13 @@
     closeApp() {
       this.callVoid('VtCloseApp', 'execute');
     }
+    minimizeApp() {
+      if (this.gateway.hasObject('VtMinimizeApp')) {
+        this.callVoid('VtMinimizeApp', 'execute');
+        return;
+      }
+      this.callVoid('VtCloseApp', 'execute');
+    }
     copyToClipboard(text) {
       this.callVoid('VtCopyToClipboard', 'execute', [text]);
     }
@@ -974,6 +1036,10 @@
       return this.on('error', listener);
     }
 
+    onBackPressed(listener) {
+      return this.on('backPressed', listener);
+    }
+
     getBridgeObject(objectName) {
       return this.gateway.getObject(objectName);
     }
@@ -1045,7 +1111,7 @@
 
   const DTunnelSDK = VTunnelSDK;
 
-  VTunnelSDK.VERSION = '2.12.0';
+  VTunnelSDK.VERSION = '2.13.0';
   VTunnelSDK.BRIDGE_OBJECTS = BRIDGE_OBJECTS;
   VTunnelSDK.VT_BRIDGE_OBJECTS = VT_BRIDGE_OBJECTS;
   VTunnelSDK.DT_BRIDGE_OBJECTS = DT_BRIDGE_OBJECTS;

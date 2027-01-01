@@ -79,6 +79,8 @@ export interface VTunnelSDKSimulatorState {
   lastWebViewUrl: string | null;
   notifications: VTunnelNotification[];
   closed: boolean;
+  minimized?: boolean;
+  minimizedCount?: number;
   customDns: VTunnelCustomDnsConfig;
   dnsPresets: VTunnelDnsPreset[];
   lastCustomDnsDialogShown?: boolean;
@@ -171,6 +173,8 @@ export interface VTunnelSDKSimulatorController {
     configs?: Array<Partial<Omit<VTunnelConfigImportItem, 'id'>>>,
     source?: 'deeplink' | 'clipboard',
   ): this;
+  /** Simulates an Android Back button/gesture press. Returns true if JS consumed it, false if minimized. */
+  triggerBackPressed(): boolean;
 }
 
 export interface VTunnelSDKSimulatorAPI {

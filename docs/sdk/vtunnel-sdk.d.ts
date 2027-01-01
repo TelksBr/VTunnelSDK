@@ -26,7 +26,8 @@ export type VTunnelSemanticEventName =
   | 'adsTimerUpdated'
   | 'adsTimeWarning'
   | 'adsTimeExpired'
-  | 'adsRewardedState';
+  | 'adsRewardedState'
+  | 'backPressed';
 
 export type VTunnelCallbackName =
   | 'VtAdsTimerUpdatedEvent'
@@ -93,6 +94,8 @@ export type VTunnelCallbackName =
   | 'vtReloadRequestListener'
   | 'vtPlayUpdateStateListener'
   | 'vtConfigImportListener'
+  | 'VtBackPressedEvent'
+  | 'vtBackPressedListener'
   | 'DtVpnStateEvent'
   | 'DtVpnStartedSuccessEvent'
   | 'DtVpnStoppedSuccessEvent'
@@ -139,7 +142,9 @@ export type VTunnelCallbackName =
   | 'dtHotSpotInfoListener'
   | 'dtReloadRequestListener'
   | 'dtPlayUpdateStateListener'
-  | 'dtConfigImportListener';
+  | 'dtConfigImportListener'
+  | 'DtBackPressedEvent'
+  | 'dtBackPressedListener';
 
 export type DTunnelBridgeObjectName =
   | 'DtSetConfig'
@@ -216,6 +221,7 @@ export type DTunnelBridgeObjectName =
   | 'DtAppVersion'
   | 'DtActionHandler'
   | 'DtCloseApp'
+  | 'DtMinimizeApp'
   | 'DtCopyToClipboard'
   | 'DtGetClipboardText'
   | 'DtShowToast'
@@ -306,6 +312,7 @@ export type VTOnlyBridgeObjectName =
   | 'VtAppVersion'
   | 'VtActionHandler'
   | 'VtCloseApp'
+  | 'VtMinimizeApp'
   | 'VtCopyToClipboard'
   | 'VtGetClipboardText'
   | 'VtShowToast'
@@ -572,6 +579,7 @@ export interface VTunnelEventPayloadMap {
   reloadRequest: string | null;
   playUpdateState: VTunnelParsedJson<VTunnelPlayUpdateState>;
   configImport: VTunnelParsedJson<VTunnelConfigImportState>;
+  backPressed: undefined;
 }
 
 export interface VTunnelEventRawPayloadMap {
@@ -604,6 +612,7 @@ export interface VTunnelEventRawPayloadMap {
   reloadRequest: string | null;
   playUpdateState: string | null;
   configImport: string | null;
+  backPressed: undefined;
 }
 
 export interface VTunnelEventCallbackMap {
@@ -636,6 +645,7 @@ export interface VTunnelEventCallbackMap {
   reloadRequest: 'VtReloadRequestEvent';
   playUpdateState: 'VtPlayUpdateStateEvent';
   configImport: 'VtConfigImportEvent';
+  backPressed: 'VtBackPressedEvent';
 }
 
 export interface DTunnelEventCallbackMap {
@@ -668,6 +678,7 @@ export interface DTunnelEventCallbackMap {
   reloadRequest: 'DtReloadRequestEvent';
   playUpdateState: 'DtPlayUpdateStateEvent';
   configImport: 'DtConfigImportEvent';
+  backPressed: 'DtBackPressedEvent';
 }
 
 export interface VTunnelCallbackToEventMap {
@@ -782,6 +793,10 @@ export interface VTunnelCallbackToEventMap {
   vtConfigImportListener: 'configImport';
   DtConfigImportEvent: 'configImport';
   dtConfigImportListener: 'configImport';
+  VtBackPressedEvent: 'backPressed';
+  vtBackPressedListener: 'backPressed';
+  DtBackPressedEvent: 'backPressed';
+  dtBackPressedListener: 'backPressed';
 }
 
 export interface VTunnelSemanticEventEnvelope<E extends VTunnelSemanticEventName = VTunnelSemanticEventName> {
@@ -791,6 +806,8 @@ export interface VTunnelSemanticEventEnvelope<E extends VTunnelSemanticEventName
   rawPayload: VTunnelEventRawPayloadMap[E];
   args: unknown[];
   timestamp: number;
+  preventDefault(): void;
+  readonly defaultPrevented: boolean;
 }
 
 export interface DTunnelSemanticEventEnvelope<E extends DTunnelSemanticEventName = DTunnelSemanticEventName> {
@@ -800,7 +817,13 @@ export interface DTunnelSemanticEventEnvelope<E extends DTunnelSemanticEventName
   rawPayload: VTunnelEventRawPayloadMap[E];
   args: unknown[];
   timestamp: number;
+  preventDefault(): void;
+  readonly defaultPrevented: boolean;
 }
+
+export type VTunnelBackPressedListener = (
+  event: VTunnelSemanticEventEnvelope<'backPressed'>,
+) => boolean | void;
 
 export interface VTunnelNativeEventByCallback<C extends VTunnelCallbackName = VTunnelCallbackName> {
   name: C extends keyof VTunnelCallbackToEventMap ? VTunnelCallbackToEventMap[C] : string | null;
@@ -1049,6 +1072,8 @@ export declare class VTunnelAndroidModule {
   getAppVersion(): string | null;
   handleAction(action: VTunnelAction | (string & {})): void;
   closeApp(): void;
+  /** Sends the Android task to background without tearing down the WebView or VPN service. Falls back to closeApp() on older APKs. */
+  minimizeApp(): void;
   copyToClipboard(text: string): void;
   getClipboardText(): string | null;
   showToast(message: string): void;
@@ -1109,6 +1134,7 @@ export declare class VTunnelSDK {
     {
       callbacks: readonly VTunnelCallbackName[];
       parseAsJson: boolean;
+      cancelable: boolean;
     }
   >;
   static VTunnelBridgeError: typeof VTunnelBridgeError;
@@ -1132,6 +1158,10 @@ export declare class VTunnelSDK {
 
   constructor(options?: VTunnelSDKOptions);
 
+  on(
+    eventName: 'backPressed',
+    listener: VTunnelBackPressedListener,
+  ): () => void;
   on<E extends VTunnelSemanticEventName>(
     eventName: E,
     listener: (event: VTunnelSemanticEventEnvelope<E>) => void,
@@ -1181,6 +1211,8 @@ export declare class VTunnelSDK {
     listener: (event: VTunnelAnySemanticEventEnvelope) => void,
   ): () => void;
   onError(listener: (event: VTunnelErrorEvent) => void): () => void;
+  /** Registers a LIFO Android back-button handler. Return `true` or call `event.preventDefault()` to consume the back press. */
+  onBackPressed(listener: VTunnelBackPressedListener): () => void;
 
   getBridgeObject<T = unknown>(objectName: VTunnelBridgeObjectName | string): T;
   hasBridgeObject(objectName: VTunnelBridgeObjectName | string): boolean;

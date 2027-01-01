@@ -88,6 +88,23 @@ function useVTunnelError(listener) {
 
 const useDTunnelError = useVTunnelError;
 
+function useVTunnelBackButton(handler, enabled) {
+  const sdk = useVTunnelSDK();
+  const isEnabled = enabled === undefined ? true : Boolean(enabled);
+  const handlerRef = React.useRef(handler);
+
+  React.useEffect(() => {
+    handlerRef.current = handler;
+  }, [handler]);
+
+  React.useEffect(() => {
+    if (!isEnabled) return undefined;
+    return sdk.on('backPressed', (event) => handlerRef.current(event));
+  }, [sdk, isEnabled]);
+}
+
+const useDTunnelBackButton = useVTunnelBackButton;
+
 module.exports = {
   VTunnelSDKContext,
   VTunnelSDKProvider,
@@ -95,10 +112,12 @@ module.exports = {
   useVTunnelEvent,
   useVTunnelNativeEvent,
   useVTunnelError,
+  useVTunnelBackButton,
   DTunnelSDKContext,
   DTunnelSDKProvider,
   useDTunnelSDK,
   useDTunnelEvent,
   useDTunnelNativeEvent,
   useDTunnelError,
+  useDTunnelBackButton,
 };

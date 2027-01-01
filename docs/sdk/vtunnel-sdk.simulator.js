@@ -79,6 +79,7 @@
     'VtAppVersion',
     'VtActionHandler',
     'VtCloseApp',
+    'VtMinimizeApp',
     'VtCopyToClipboard',
     'VtGetClipboardText',
     'VtShowToast',
@@ -168,6 +169,8 @@
     'vtReloadRequestListener',
     'vtPlayUpdateStateListener',
     'vtConfigImportListener',
+    'VtBackPressedEvent',
+    'vtBackPressedListener',
     'DtVpnStateEvent',
     'DtVpnStartedSuccessEvent',
     'DtVpnStoppedSuccessEvent',
@@ -215,6 +218,8 @@
     'dtReloadRequestListener',
     'dtPlayUpdateStateListener',
     'dtConfigImportListener',
+    'DtBackPressedEvent',
+    'dtBackPressedListener',
   ]);
 
   const SEMANTIC_EVENT_TO_CALLBACK = Object.freeze({
@@ -247,6 +252,7 @@
     reloadRequest: 'VtReloadRequestEvent',
     playUpdateState: 'VtPlayUpdateStateEvent',
     configImport: 'VtConfigImportEvent',
+    backPressed: 'VtBackPressedEvent',
   });
 
   const JSON_EVENT_NAMES = Object.freeze([
@@ -1055,6 +1061,11 @@
       state.closed = true;
     }));
 
+    registerBridgePair('VtMinimizeApp', createExecuteBridgeObject('VtMinimizeApp', () => {
+      state.minimized = true;
+      state.minimizedCount = (state.minimizedCount || 0) + 1;
+    }));
+
     registerBridgePair('VtCopyToClipboard', createExecuteBridgeObject('VtCopyToClipboard', (text) => {
       state.clipboardText = String(text || '');
     }));
@@ -1414,6 +1425,38 @@
       });
     }
 
+    function triggerBackPressed() {
+      let handled = false;
+      if (typeof windowRef.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        try {
+          const ev = new CustomEvent('vt_back_pressed', { cancelable: true, detail: { source: 'android' } });
+          if (!windowRef.dispatchEvent(ev) || ev.defaultPrevented) {
+            handled = true;
+          }
+        } catch (_error) {
+          // Ignore environments without DOM CustomEvent support.
+        }
+      }
+      if (!handled) {
+        const names = ['VtBackPressedEvent', 'vtBackPressedListener', 'DtBackPressedEvent', 'dtBackPressedListener'];
+        for (let i = 0; i < names.length; i += 1) {
+          if (typeof windowRef[names[i]] === 'function') {
+            try {
+              if (windowRef[names[i]]() === true) handled = true;
+            } catch (_error) {
+              // Ignore listener errors in simulator.
+            }
+            break;
+          }
+        }
+      }
+      if (!handled) {
+        state.minimized = true;
+        state.minimizedCount = (state.minimizedCount || 0) + 1;
+      }
+      return handled;
+    }
+
     controller = {
       window: windowRef,
       bridgeObjectNames: BRIDGE_OBJECT_NAMES,
@@ -1455,6 +1498,7 @@
       simulateConfigImport,
       simulateRewardedResult,
       tickAds,
+      triggerBackPressed,
     };
 
     return controller;

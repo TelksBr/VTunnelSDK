@@ -2,6 +2,7 @@ import type { Context, ReactElement, ReactNode } from 'react';
 import type {
   VTunnelAnyNativeEventEnvelope,
   VTunnelAnySemanticEventEnvelope,
+  VTunnelBackPressedListener,
   VTunnelCallbackName,
   VTunnelErrorEvent,
   VTunnelNativeEventByCallback,
@@ -72,6 +73,11 @@ export declare function useVTunnelError(
   listener: (event: VTunnelErrorEvent) => void,
 ): void;
 
+export declare function useVTunnelBackButton(
+  handler: VTunnelBackPressedListener,
+  enabled?: boolean,
+): void;
+
 // Backward-compatible DTunnel aliases
 export type DTunnelSDKProviderProps = VTunnelSDKProviderProps;
 export declare const DTunnelSDKContext: Context<VTunnelSDK | null>;
@@ -108,4 +114,8 @@ export declare function useDTunnelNativeEvent(
 ): void;
 export declare function useDTunnelError(
   listener: (event: DTunnelErrorEvent) => void,
+): void;
+export declare function useDTunnelBackButton(
+  handler: VTunnelBackPressedListener,
+  enabled?: boolean,
 ): void;
