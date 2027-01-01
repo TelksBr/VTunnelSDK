@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![NPM Version](https://img.shields.io/badge/version-2.12.0-blue.svg?style=for-the-badge)](https://github.com/TelksBr/VTunnelSDK)
+[![NPM Version](https://img.shields.io/badge/version-2.12.1-blue.svg?style=for-the-badge)](https://github.com/TelksBr/VTunnelSDK)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178c6.svg?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React Supported](https://img.shields.io/badge/React-18%2B-61dafb.svg?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
