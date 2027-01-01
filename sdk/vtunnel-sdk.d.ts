@@ -964,6 +964,14 @@ export interface VTunnelStatsBatteryPoint {
   timeMs: number;
   levelPercent: number | null;
   chargeRemainingMah: number | null;
+  intervalMs?: number;
+  estimatedAppMah?: number;
+}
+
+export interface VTunnelStatsEnergyPoint {
+  timeMs: number;
+  intervalMs: number;
+  estimatedAppMah: number;
 }
 
 export interface VTunnelStatsBatterySnapshot {
@@ -973,8 +981,13 @@ export interface VTunnelStatsBatterySnapshot {
   usedLevelPercent24h: number | null;
   /** Net device charge-counter change across available samples, not VTunnel-attributed drain. */
   netChargeChangeMah24h: number | null;
+  /** Estimated VTunnel-attributed energy consumed over the last 24 hours in mAh. */
+  estimatedAppMah24h?: number | null;
+  /** Estimated VTunnel-attributed battery share over the last 24 hours in percent. */
+  estimatedAppPercent24h?: number | null;
   coverageMs: number;
   history: VTunnelStatsBatteryPoint[];
+  energyHistory?: VTunnelStatsEnergyPoint[];
   foregroundCpuMs24h: number;
   backgroundCpuMs24h: number;
 }
